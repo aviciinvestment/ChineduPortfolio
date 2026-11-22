@@ -24,7 +24,6 @@ function revalidate(pages: string[]) {
 const SKILL_PAGES = ["/admin/skills", "/skills"];
 const CERTIFICATION_PAGES = ["/admin/certifications", "/certifications"];
 const ABOUT_PAGES = ["/admin/about", "/about"];
-const CONTACT_PAGES = ["/admin/contact", "/contact"];
 const PROJECT_PAGES = ["/admin/projects", "/projects", "/"];
 
 type MediaInput = { type: "image" | "video"; url: string };
@@ -241,29 +240,4 @@ export async function deleteAboutSection(formData: FormData) {
   await prisma.aboutSection.delete({ where: { id } });
 
   revalidate(ABOUT_PAGES);
-}
-
-export async function updateProfile(formData: FormData) {
-  const data = {
-    name: text(formData.get("name")),
-    title: text(formData.get("title")),
-    email: text(formData.get("email")),
-    phone: optional(formData.get("phone")),
-    linkedin: optional(formData.get("linkedin")),
-    whatsapp: optional(formData.get("whatsapp")),
-    bio: optional(formData.get("bio")),
-    contactIntro: optional(formData.get("contactIntro")),
-    avatarUrl: optional(formData.get("avatarUrl")),
-  };
-
-  const existing = await prisma.profile.findFirst();
-
-  if (existing) {
-    await prisma.profile.update({ where: { id: existing.id }, data });
-  } else {
-    await prisma.profile.create({ data });
-  }
-
-  revalidate(CONTACT_PAGES);
-  redirect("/admin/contact");
 }

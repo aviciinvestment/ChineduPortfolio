@@ -13,7 +13,6 @@ const navItems = [
   { name: "Skills", path: "/skills" },
   { name: "Certifications", path: "/certifications" },
   { name: "Projects", path: "/projects" },
-  { name: "Contact", path: "/contact" }
 ];
 
 export default function Navbar() {

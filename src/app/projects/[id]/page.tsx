@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Params) {
   const { id } = await params;
   const project = await prisma.project.findUnique({ where: { id } });
   if (!project) return { title: "Project not found" };
-  return { title: `${project.title} | Chinedu John Ezenkwu` };
+  return { title: `${project.title} | Chinedu Systems` };
 }
 
 export default async function ProjectPage({ params }: Params) {

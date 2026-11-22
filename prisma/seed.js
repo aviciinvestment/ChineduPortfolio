@@ -72,7 +72,7 @@ const aboutSections = [
     heading: "About This Profile",
     order: 10,
     content:
-      "This portfolio has been created to complement my résumé and provide an overview of selected projects that highlight my experience and technical capabilities. Each project showcases my practical application of engineering principles, problem-solving skills, attention to detail, and growth in CAD design and engineering. For further information or enquiries regarding any of the projects featured, please feel free to contact me.",
+      "This portfolio has been created to complement my résumé and provide an overview of selected projects that highlight my experience and technical capabilities. Each project showcases my practical application of engineering principles, problem-solving skills, attention to detail, and growth in CAD design and engineering.",
   },
   {
     label: "02 // BACKGROUND",
@@ -86,18 +86,6 @@ const aboutSections = [
     ].join("\n\n"),
   },
 ];
-
-const profile = {
-  name: "Chinedu John Ezenkwu",
-  title: "Aerospace & Mechanical CAD Design Engineer",
-  email: "sosochukwunedum@gmail.com",
-  phone: "+234 916 615 9310",
-  linkedin: "https://www.linkedin.com/search/results/all/?keywords=Chinedu+John+Ezenkwu",
-  whatsapp: "2349166159310",
-  contactIntro:
-    "Available for full-time opportunities, freelance engineering projects, or technical consulting. Let's discuss how we can build high-fidelity solutions together.",
-  avatarUrl: "/profile.png",
-};
 
 const projects = [
   {
@@ -157,14 +145,6 @@ async function main() {
     console.log(`Seeded ${aboutSections.length} about sections`);
   } else {
     console.log(`About sections already present (${sectionCount}), skipping`);
-  }
-
-  const profileCount = await prisma.profile.count();
-  if (profileCount === 0) {
-    await prisma.profile.create({ data: profile });
-    console.log("Seeded profile");
-  } else {
-    console.log("Profile already present, skipping");
   }
 }
 

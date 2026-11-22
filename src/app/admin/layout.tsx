@@ -8,7 +8,6 @@ import {
   Wrench,
   Award,
   Info,
-  Mail,
   Sun,
   Moon,
   LogOut,
@@ -18,13 +17,25 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, User, signOut } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 
+const allowedEmailHashes = (process.env.NEXT_PUBLIC_ADMIN_EMAIL_HASHES || "")
+  .split(",")
+  .map((hash) => hash.trim().toLowerCase())
+  .filter(Boolean);
+
+async function hashEmail(email: string) {
+  const bytes = new TextEncoder().encode(email.trim().toLowerCase());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 const navItems = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Projects", href: "/admin/projects", icon: FolderKanban },
   { name: "Skills", href: "/admin/skills", icon: Wrench },
   { name: "Certifications", href: "/admin/certifications", icon: Award },
   { name: "About", href: "/admin/about", icon: Info },
-  { name: "Contact", href: "/admin/contact", icon: Mail },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -32,17 +43,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { isDarkMode, toggleTheme } = useTheme();
 
   const [user, setUser] = useState<User | null>(null);
+  const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    let active = true;
+
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      const allowed = currentUser?.email
+        ? allowedEmailHashes.includes(await hashEmail(currentUser.email))
+        : false;
+
+      if (!active) return;
       setUser(currentUser);
+      setAuthorized(allowed);
       setLoading(false);
     });
-    return () => unsubscribe();
-  }, []);
 
-  const allowedEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "").split(",");
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
 
   const handleLogin = async () => {
     try {
@@ -68,7 +90,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  if (!user || !user.email || !allowedEmails.includes(user.email)) {
+  if (!user || !authorized) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-transparent text-foreground p-4">
         <div className="bg-panel p-8 rounded-xl border border-line text-center flex flex-col gap-6 max-w-sm w-full shadow-lg">
@@ -78,19 +100,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               You must be an authorized administrator to view this page.
             </p>
           </div>
-          
+
           <button
             onClick={handleLogin}
             className="bg-warm text-warm-fg px-6 py-3 rounded-lg font-bold uppercase tracking-wider hover:bg-primary hover:text-white transition-colors"
           >
             Sign in with Google
           </button>
-          
-          {user && !allowedEmails.includes(user.email!) && (
+
+          {user && (
             <div className="bg-red-500/10 border border-red-500/20 p-3 rounded text-left">
               <p className="text-red-500 text-xs font-medium">
-                Access Denied: <br/>
-                <span className="text-foreground">{user.email}</span> is not authorized.
+                This account is not authorized.
               </p>
               <button onClick={handleLogout} className="text-xs text-muted hover:text-foreground mt-2 underline">
                 Sign out
