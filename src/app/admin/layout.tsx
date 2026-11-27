@@ -16,19 +16,7 @@ import { useTheme } from "@/components/ThemeContext";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, User, signOut } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
-
-const allowedEmailHashes = (process.env.NEXT_PUBLIC_ADMIN_EMAIL_HASHES || "")
-  .split(",")
-  .map((hash) => hash.trim().toLowerCase())
-  .filter(Boolean);
-
-async function hashEmail(email: string) {
-  const bytes = new TextEncoder().encode(email.trim().toLowerCase());
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
+import { isAdminEmail } from "@/lib/adminAuth";
 
 const navItems = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -50,10 +38,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     let active = true;
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      const allowed = currentUser?.email
-        ? allowedEmailHashes.includes(await hashEmail(currentUser.email))
-        : false;
+      try {
+        if (currentUser) {
+          const idToken = await currentUser.getIdToken();
+          await fetch("/api/admin/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken }),
+          });
+        } else {
+          await fetch("/api/admin/session", { method: "DELETE" });
+        }
+      } catch (error) {
+        console.error("Session sync failed:", error);
+      }
 
+      const allowed = isAdminEmail(currentUser?.email);
       if (!active) return;
       setUser(currentUser);
       setAuthorized(allowed);
@@ -110,8 +110,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           {user && (
             <div className="bg-red-500/10 border border-red-500/20 p-3 rounded text-left">
-              <p className="text-red-500 text-xs font-medium">
-                This account is not authorized.
+              <p className="text-red-500 text-xs font-medium break-all">
+                This account is not authorized: {user.email}
               </p>
               <button onClick={handleLogout} className="text-xs text-muted hover:text-foreground mt-2 underline">
                 Sign out

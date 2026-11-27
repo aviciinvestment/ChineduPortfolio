@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/adminServer";
 
 const text = (value: FormDataEntryValue | null): string =>
   typeof value === "string" ? value.trim() : "";
@@ -73,6 +74,7 @@ function mediaRows(media: MediaInput[]) {
 }
 
 export async function createProject(formData: FormData) {
+  await requireAdmin();
   try {
     const { data, media } = projectFrom(formData);
 
@@ -89,6 +91,7 @@ export async function createProject(formData: FormData) {
 }
 
 export async function updateProject(formData: FormData) {
+  await requireAdmin();
   try {
     const id = text(formData.get("id"));
     const { data, media } = projectFrom(formData);
@@ -110,6 +113,7 @@ export async function updateProject(formData: FormData) {
 }
 
 export async function deleteProject(formData: FormData) {
+  await requireAdmin();
   const id = text(formData.get("id"));
 
   await prisma.project.delete({ where: { id } });
@@ -118,6 +122,7 @@ export async function deleteProject(formData: FormData) {
 }
 
 export async function createSkill(formData: FormData) {
+  await requireAdmin();
   await prisma.skill.create({
     data: {
       name: text(formData.get("name")),
@@ -133,6 +138,7 @@ export async function createSkill(formData: FormData) {
 }
 
 export async function updateSkill(formData: FormData) {
+  await requireAdmin();
   const id = text(formData.get("id"));
 
   await prisma.skill.update({
@@ -151,6 +157,7 @@ export async function updateSkill(formData: FormData) {
 }
 
 export async function deleteSkill(formData: FormData) {
+  await requireAdmin();
   const id = text(formData.get("id"));
 
   await prisma.skill.delete({ where: { id } });
@@ -159,6 +166,7 @@ export async function deleteSkill(formData: FormData) {
 }
 
 export async function createCertification(formData: FormData) {
+  await requireAdmin();
   await prisma.certification.create({
     data: {
       name: text(formData.get("name")),
@@ -176,6 +184,7 @@ export async function createCertification(formData: FormData) {
 }
 
 export async function updateCertification(formData: FormData) {
+  await requireAdmin();
   const id = text(formData.get("id"));
 
   await prisma.certification.update({
@@ -196,6 +205,7 @@ export async function updateCertification(formData: FormData) {
 }
 
 export async function deleteCertification(formData: FormData) {
+  await requireAdmin();
   const id = text(formData.get("id"));
 
   await prisma.certification.delete({ where: { id } });
@@ -204,6 +214,7 @@ export async function deleteCertification(formData: FormData) {
 }
 
 export async function createAboutSection(formData: FormData) {
+  await requireAdmin();
   await prisma.aboutSection.create({
     data: {
       label: text(formData.get("label")),
@@ -218,6 +229,7 @@ export async function createAboutSection(formData: FormData) {
 }
 
 export async function updateAboutSection(formData: FormData) {
+  await requireAdmin();
   const id = text(formData.get("id"));
 
   await prisma.aboutSection.update({
@@ -235,6 +247,7 @@ export async function updateAboutSection(formData: FormData) {
 }
 
 export async function deleteAboutSection(formData: FormData) {
+  await requireAdmin();
   const id = text(formData.get("id"));
 
   await prisma.aboutSection.delete({ where: { id } });
